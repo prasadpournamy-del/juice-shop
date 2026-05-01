@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Juice Shop</title>
+
+    <style>
+        body {
+            font-family: Arial;
+            margin: 0;
+            background: url("https://c.ndtvimg.com/2019-03/apc7ie28_juices_625x300_12_March_19.jpg?im=FaceCrop,algorithm=dnn,width=1200,height=886") no-repeat center center fixed;
+            background-size: cover;
+        }
+
+        .overlay {
+            background: rgba(0, 0, 0, 0.6);
+            min-height: 100vh;
+        }
+
+        header {
+            background: linear-gradient(45deg, orange, #ff6600);
+            color: white;
+            text-align: center;
+            padding: 15px;
+            font-weight: bold;
+        }
+
+        .container {
+            padding: 15px;
+        }
+
+        .page {
+            display: none;
+        }
+
+        .active {
+            display: block;
+        }
+
+        .juice-card {
+            background: white;
+            padding: 12px;
+            margin-bottom: 15px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .juice-card img {
+            width: 80px;
+            height: 80px;
+            border-radius: 10px;
+        }
+
+        .info {
+            flex: 1;
+        }
+
+        .qty {
+            display: flex;
+            gap: 5px;
+            align-items: center;
+        }
+
+        .qty button {
+            background: orange;
+            border: none;
+            color: white;
+            padding: 4px 8px;
+            border-radius: 5px;
+        }
+
+        .order-btn {
+            background: green;
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 6px;
+        }
+
+        .cart-box {
+            background: white;
+            padding: 12px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+        }
+
+        input,
+        select {
+            width: 100%;
+            padding: 10px;
+            margin: 8px 0;
+        }
+
+        .place {
+            width: 100%;
+            background: #ff6600;
+            color: white;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+        }
+
+        .back-btn {
+            width: 100%;
+            background: gray;
+            color: white;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="overlay">
+
+        <header>Welcome to POURNAMY JUICE SHOP 🍹</header>
+
+        <!-- HOME -->
+        <div id="home" class="page active">
+            <div class="container" id="products"></div>
+            <button class="place" onclick="goPayment()">Go to Cart / Payment</button>
+        </div>
+
+        <!-- PAYMENT -->
+        <div id="payment" class="page">
+            <div class="container">
+
+                <h3 style="color:white;">🧾 Order Summary</h3>
+                <div id="cartItems" class="cart-box"></div>
+
+                <h2 style="color:white;">Total: ₹<span id="totalAmount">0</span></h2>
+
+                <h3 style="color:white;">Delivery Details</h3>
+                <input placeholder="Full Name">
+                <input placeholder="Address">
+                <input placeholder="Phone Number">
+
+                <h3 style="color:white;">Payment Method</h3>
+                <select onchange="toggleCard(this.value)">
+                    <option value="cod">Cash on Delivery</option>
+                    <option value="upi">UPI</option>
+                    <option value="card">Card</option>
+                </select>
+
+                <div id="cardForm" class="cart-box" style="display:none;">
+                    <input placeholder="Card Number">
+                    <input placeholder="Name on Card">
+                    <input placeholder="Expiry">
+                    <input placeholder="CVV">
+                </div>
+
+                <button class="place" onclick="placeOrder()">Place Order</button>
+                <button class="back-btn" onclick="goHome()">⬅ Back</button>
+
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        const juices = [{
+                name: "Mango Juice",
+                price: 60,
+                img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSM19D4ys3BnojgW3K2bwW_UXPv6CGccEPcVw&s",
+                qty: 0
+            },
+            {
+                name: "Orange Juice",
+                price: 50,
+                img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT1d7ChhHCk1A2HAG7cqia9wkwOVETAOS7tHw&s",
+                qty: 0
+            },
+            {
+                name: "Apple Juice",
+                price: 70,
+                img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRroCY2BhE45eLKuNZwnJtiFVM4t1aEpiy4jg&s",
+                qty: 0
+            },
+            {
+                name: "Pineapple Juice",
+                price: 65,
+                img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQpKcDTmHzHBK-sb-ReF8dHlHDvVrwOVskOng&s",
+                qty: 0
+            },
+            {
+                name: "Watermelon Juice",
+                price: 40,
+                img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTLaGb0FL9WTcfmkod6iFcH18m4ckgvdwP_5g&s",
+                qty: 0
+            }
+        ];
+
+        /* SHOW PRODUCTS */
+        function renderProducts() {
+            let container = document.getElementById("products");
+            container.innerHTML = "";
+
+            juices.forEach((j, i) => {
+                container.innerHTML += `
+      <div class="juice-card">
+        <img src="${j.img}">
+        <div class="info">
+          <h4>${j.name}</h4>
+          <p>₹${j.price}</p>
+
+          <div class="qty">
+            <button onclick="changeQty(${i},-1)">-</button>
+            <span>${j.qty}</span>
+            <button onclick="changeQty(${i},1)">+</button>
+          </div>
+        </div>
+
+        <!-- ORDER BUTTON -->
+        <button class="order-btn" onclick="orderNow(${i})">Order</button>
+
+      </div>
+    `;
+            });
+        }
+
+        /* CHANGE QTY */
+        function changeQty(i, val) {
+            juices[i].qty += val;
+            if (juices[i].qty < 0) juices[i].qty = 0;
+            renderProducts();
+        }
+
+        /* ORDER BUTTON CLICK */
+        function orderNow(i) {
+            if (juices[i].qty === 0) {
+                juices[i].qty = 1;
+            }
+            renderCart();
+            showPage("payment");
+        }
+
+        /* GO TO PAYMENT */
+        function goPayment() {
+            renderCart();
+            showPage("payment");
+        }
+
+        /* RENDER CART */
+        function renderCart() {
+            let cart = document.getElementById("cartItems");
+            let total = 0;
+            cart.innerHTML = "";
+
+            juices.forEach(j => {
+                if (j.qty > 0) {
+                    let itemTotal = j.price * j.qty;
+                    total += itemTotal;
+
+                    cart.innerHTML += `<p>${j.name} x ${j.qty} = ₹${itemTotal}</p>`;
+                }
+            });
+
+            if (total === 0) {
+                cart.innerHTML = "<p>No items selected</p>";
+            }
+
+            document.getElementById("totalAmount").innerText = total;
+        }
+
+        /* PAYMENT OPTION */
+        function toggleCard(val) {
+            document.getElementById("cardForm").style.display = val === "card" ? "block" : "none";
+        }
+
+        /* PLACE ORDER */
+        function placeOrder() {
+            alert("🎉 Order placed successfully!");
+            juices.forEach(j => j.qty = 0);
+            renderProducts();
+            showPage("home");
+        }
+
+        /* NAVIGATION */
+        function showPage(p) {
+            document.querySelectorAll(".page").forEach(pg => pg.classList.remove("active"));
+            document.getElementById(p).classList.add("active");
+        }
+
+        function goHome() {
+            showPage("home");
+        }
+
+        renderProducts();
+    </script>
+
+</body>
+
+</html>
